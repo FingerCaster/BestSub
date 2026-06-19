@@ -7,7 +7,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bestruirui/bestsub/internal/core/mihomo"
 	"github.com/bestruirui/bestsub/internal/core/node"
 	"github.com/bestruirui/bestsub/internal/core/subconv"
 	"github.com/bestruirui/bestsub/internal/database/op"
@@ -29,18 +28,9 @@ func Do(ctx context.Context, subID uint16, config string) subModel.Result {
 	}
 
 	log.Debugf("fetch task %d started", subID)
-
-	client := mihomo.Default(subConfig.Proxy)
-	if client == nil {
-		log.Warnf("fetch task %d failed: proxy config error", subID)
-		return createFailureResult("proxy config error", startTime)
-	}
-	defer client.Release()
 	for retry < 3 {
 		time.Sleep(time.Duration(retry) * time.Second)
 		retry++
-		client.Timeout = time.Duration(subConfig.Timeout) * time.Second
-
 		contentStr := subconv.ConvertURL(subConfig.Url, "clash", "")
 		if contentStr == "" {
 			log.Warnf("fetch task %d failed: empty subconverter result", subID)

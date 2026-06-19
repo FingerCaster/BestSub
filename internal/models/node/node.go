@@ -26,6 +26,7 @@ type Base struct {
 }
 
 type UniqueKey struct {
+	Name       string `yaml:"name"`
 	Server     string `yaml:"server"`
 	Servername string `yaml:"servername"`
 	Port       string `yaml:"port"`
