@@ -16,7 +16,7 @@ services:
       - minisubconvert
 
   minisubconvert:
-    image: alpine:3.20
+    image: asdlokj1qpi23/subconverter@sha256:17c14dcab699f8380d380747e004e9355723b30b962616437a672c962eb34b0d
     restart: unless-stopped
     environment:
       PUID: "1000"
@@ -24,18 +24,5 @@ services:
       TZ: Asia/Shanghai
     volumes:
       - ./data:/app/data
-    command:
-      - sh
-      - -lc
-      - >
-        apk add --no-cache ca-certificates tzdata curl tar &&
-        mkdir -p /app &&
-        if [ ! -x /app/subconverter/subconverter ]; then
-          curl -fsSL https://github.com/tindy2013/subconverter/releases/download/v0.9.0/subconverter_linux64.tar.gz -o /tmp/subconverter.tar.gz &&
-          tar -xzf /tmp/subconverter.tar.gz -C /app &&
-          rm -f /tmp/subconverter.tar.gz;
-        fi &&
-        cd /app/subconverter &&
-        exec ./subconverter
     ports:
       - "13001:25500"

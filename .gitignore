@@ -15,7 +15,8 @@ build
 
 
 # data
-data
+data/*
+!data/share-rule.ini
 internal/core/subconv/subconv.es5.js
 .serena
 web/.next

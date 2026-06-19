@@ -17,6 +17,14 @@ import (
 )
 
 func ConvertData(raw string, target string, configURL string) string {
+	return convertWithSource(normalizeSubscriptionContent(raw), target, configURL, true)
+}
+
+func ConvertURL(sourceURL string, target string, configURL string) string {
+	return convertWithSource(strings.TrimSpace(sourceURL), target, configURL, false)
+}
+
+func convertWithSource(source string, target string, configURL string, useTempFile bool) string {
 	subconvURL := resolveSubconvURL(op.GetSettingStr(setting.SUBCONV_URL))
 	client := mihomo.Default(op.GetSettingBool(setting.SUBCONV_URL_PROXY))
 	if client == nil {
@@ -29,13 +37,6 @@ func ConvertData(raw string, target string, configURL string) string {
 		target = "auto"
 	}
 
-	tempPath, cleanup, err := writeSubscriptionTempFile(raw)
-	if err != nil {
-		log.Warnf("failed to write temp subscription file: %v", err)
-		return ""
-	}
-	defer cleanup()
-
 	reqURL, err := url.Parse(subconvURL)
 	if err != nil {
 		log.Warnf("failed to parse subconverter url: %v", err)
@@ -44,7 +45,17 @@ func ConvertData(raw string, target string, configURL string) string {
 
 	query := reqURL.Query()
 	query.Set("target", target)
-	query.Set("url", tempPath)
+	if useTempFile {
+		tempPath, cleanup, err := writeSubscriptionTempFile(source)
+		if err != nil {
+			log.Warnf("failed to write temp subscription file: %v", err)
+			return ""
+		}
+		defer cleanup()
+		query.Set("url", tempPath)
+	} else {
+		query.Set("url", source)
+	}
 	if configURL != "" {
 		query.Set("config", configURL)
 	}
@@ -100,6 +111,11 @@ func writeSubscriptionTempFile(raw string) (string, func(), error) {
 	return file.Name(), func() {
 		_ = os.Remove(file.Name())
 	}, nil
+}
+
+func normalizeSubscriptionContent(raw string) string {
+	raw = strings.TrimSpace(strings.TrimPrefix(raw, "\ufeff"))
+	return raw
 }
 
 func resolveSubconvURL(raw string) string {

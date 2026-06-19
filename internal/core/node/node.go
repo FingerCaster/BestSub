@@ -120,10 +120,12 @@ func Add(node *[]nodeModel.Base) int {
 					start := time.Now()
 					response, err := client.Do(request)
 					if err != nil {
+						log.Debugf("node: %s test request failed: %v", raw["name"], err)
 						return
 					}
 					defer response.Body.Close()
 					if response.StatusCode != 204 {
+						log.Debugf("node: %s test returned status %d", raw["name"], response.StatusCode)
 						return
 					}
 

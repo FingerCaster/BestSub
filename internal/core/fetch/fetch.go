@@ -3,8 +3,6 @@ package fetch
 import (
 	"context"
 	"encoding/json"
-	"io"
-	"net/http"
 	"slices"
 	"strings"
 	"time"
@@ -43,26 +41,12 @@ func Do(ctx context.Context, subID uint16, config string) subModel.Result {
 		retry++
 		client.Timeout = time.Duration(subConfig.Timeout) * time.Second
 
-		req, err := http.NewRequestWithContext(ctx, "GET", subConfig.Url, nil)
-		if err != nil {
-			log.Warnf("fetch task %d failed: %v", subID, err)
+		contentStr := subconv.ConvertURL(subConfig.Url, "clash", "")
+		if contentStr == "" {
+			log.Warnf("fetch task %d failed: empty subconverter result", subID)
 			continue
 		}
-
-		resp, err := client.Do(req)
-		if err != nil {
-			log.Warnf("fetch task %d failed: %v", subID, err)
-			continue
-		}
-		defer resp.Body.Close()
-
-		content, err := io.ReadAll(resp.Body)
-		if err != nil {
-			log.Warnf("fetch task %d failed: %v", subID, err)
-			continue
-		}
-		contentStr := subconv.ConvertData(string(content), "clash", "")
-		content = []byte(contentStr)
+		content := []byte(contentStr)
 
 		globalProtocolFilterEnable := op.GetSettingBool(setting.NODE_PROTOCOL_FILTER_ENABLE)
 		globalProtocolFilterMode := op.GetSettingBool(setting.NODE_PROTOCOL_FILTER_MODE)
