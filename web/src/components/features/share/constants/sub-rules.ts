@@ -1,6 +1,11 @@
 import type { KeyValue } from "@/src/types"
+import { SHARE_CONSTANTS } from "./index"
 
 export const SUB_RULES: KeyValue[] = [
+  {
+    "key": SHARE_CONSTANTS.DEFAULT_RULE_LABEL,
+    "value": SHARE_CONSTANTS.DEFAULT_RULE_URL
+  },
   {
     "key": "默认",
     "value": "https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/config/ACL4SSR_Online_Full_NoAuto.ini"

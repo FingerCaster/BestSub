@@ -1,7 +1,6 @@
 package fetch
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"io"
@@ -62,23 +61,30 @@ func Do(ctx context.Context, subID uint16, config string) subModel.Result {
 			log.Warnf("fetch task %d failed: %v", subID, err)
 			continue
 		}
-		contentStr := subconv.ConvertData(string(content), "mihomo")
+		contentStr := subconv.ConvertData(string(content), "clash", "")
 		content = []byte(contentStr)
 
 		globalProtocolFilterEnable := op.GetSettingBool(setting.NODE_PROTOCOL_FILTER_ENABLE)
 		globalProtocolFilterMode := op.GetSettingBool(setting.NODE_PROTOCOL_FILTER_MODE)
 		globalProtocolFilter := strings.Split(op.GetSettingStr(setting.NODE_PROTOCOL_FILTER), ",")
 
+		var clashConfig struct {
+			Proxies []map[string]any `yaml:"proxies"`
+		}
+		if err := yaml.Unmarshal(content, &clashConfig); err != nil {
+			log.Warnf("fetch task %d failed to parse clash config: %v", subID, err)
+			continue
+		}
+
 		var nodes []nodeModel.Base
-		var unique nodeModel.UniqueKey
-		lines := bytes.Split(content, []byte("\n"))
-		lines = lines[1:]
-		for _, line := range lines {
-			if len(line) == 0 {
+		for _, proxy := range clashConfig.Proxies {
+			proxyBytes, err := yaml.Marshal(proxy)
+			if err != nil {
 				continue
 			}
-			line = line[4:]
-			if err := yaml.Unmarshal(line, &unique); err != nil {
+
+			var unique nodeModel.UniqueKey
+			if err := yaml.Unmarshal(proxyBytes, &unique); err != nil {
 				continue
 			}
 			if subConfig.ProtocolFilterEnable {
@@ -107,7 +113,7 @@ func Do(ctx context.Context, subID uint16, config string) subModel.Result {
 				}
 			}
 			nodes = append(nodes, nodeModel.Base{
-				Raw:       line,
+				Raw:       proxyBytes,
 				SubId:     subID,
 				UniqueKey: unique.Gen(),
 			})

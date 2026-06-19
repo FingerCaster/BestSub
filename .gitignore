@@ -17,3 +17,7 @@ build
 # data
 data
 internal/core/subconv/subconv.es5.js
+.serena
+web/.next
+web/node_modules
+web/out

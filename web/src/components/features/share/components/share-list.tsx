@@ -11,13 +11,15 @@ import { formatAccessCount, formatExpiresTime } from "../utils"
 import { UI_TEXT } from "../constants"
 import { useOverflowDetection } from "@/src/lib/hooks/useOverflowDetection"
 import type { ShareResponse } from "@/src/types/share"
+import { buildShareNodeUrl, buildShareUrl } from "../utils"
 
 interface ShareListProps {
     onEdit: (share: ShareResponse) => void
-    openCopyDialog: (fullUrl: string) => void
+    openCopyDialog: (url: string) => void
+    openNodeCopyDialog: (url: string) => void
 }
 
-export function ShareList({ onEdit, openCopyDialog }: ShareListProps) {
+export function ShareList({ onEdit, openCopyDialog, openNodeCopyDialog }: ShareListProps) {
     const { data: shares = [], isLoading, error } = useShares()
     const { handleDelete, handleCopy } = useShareOperations()
     const { containerRef, contentRef, isOverflowing, checkOverflow } = useOverflowDetection<HTMLTableElement>()
@@ -28,7 +30,13 @@ export function ShareList({ onEdit, openCopyDialog }: ShareListProps) {
     )
 
     const onCopyClick = (token: string) => {
-        handleCopy(token, openCopyDialog)
+        const url = buildShareUrl(token)
+        handleCopy(url, openCopyDialog)
+    }
+
+    const onNodeCopyClick = (token: string) => {
+        const url = buildShareNodeUrl(token)
+        handleCopy(url, openNodeCopyDialog)
     }
 
     const onDeleteClick = (id: number, name: string) => {
@@ -114,7 +122,16 @@ export function ShareList({ onEdit, openCopyDialog }: ShareListProps) {
                                             size="sm"
                                             variant="outline"
                                             onClick={() => onCopyClick(share.token)}
-                                            title={UI_TEXT.COPY}
+                                            title="复制带规则订阅"
+                                        >
+                                            <Copy className="h-4 w-4" />
+                                        </Button>
+
+                                        <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() => onNodeCopyClick(share.token)}
+                                            title="复制纯节点订阅"
                                         >
                                             <Copy className="h-4 w-4" />
                                         </Button>

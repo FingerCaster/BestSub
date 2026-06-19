@@ -21,6 +21,11 @@ export function buildShareUrl(token: string, baseUrl?: string): string {
     return `${origin}/api/v1/share/sub/${token}`
 }
 
+export function buildShareNodeUrl(token: string, baseUrl?: string): string {
+    const origin = baseUrl || (typeof window !== 'undefined' ? window.location.origin : '')
+    return `${origin}/api/v1/share/node/${token}`
+}
+
 /**
  * 复制文本到剪贴板
  */
@@ -90,8 +95,8 @@ export function createDefaultShareData(): ShareRequest {
                 risk_less_than: 0,
             },
             rename: SHARE_CONSTANTS.DEFAULT_RENAME_TEMPLATE,
-            proxy: false,
-            target: 'auto',
+            rule: SHARE_CONSTANTS.DEFAULT_RULE_URL,
+            target: SHARE_CONSTANTS.DEFAULT_TARGET,
         },
         max_access_count: 0,
         expires: SHARE_CONSTANTS.DEFAULT_EXPIRES_HOURS,

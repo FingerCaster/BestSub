@@ -1,10 +1,16 @@
 package handlers
 
 import (
+	"encoding/json"
 	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
+	"github.com/bestruirui/bestsub/internal/config"
 	"github.com/bestruirui/bestsub/internal/database/op"
 	shareModel "github.com/bestruirui/bestsub/internal/models/share"
 	"github.com/bestruirui/bestsub/internal/modules/share"
@@ -42,6 +48,10 @@ func init() {
 		AddRoute(
 			router.NewRoute("/sub/:token", router.GET).
 				Handle(getShareSubContent),
+		).
+		AddRoute(
+			router.NewRoute("/rule/default", router.GET).
+				Handle(getShareDefaultRule),
 		)
 }
 
@@ -224,5 +234,63 @@ func getShareSubContent(c *gin.Context) {
 		return
 	}
 	op.UpdateShareAccessCount(c.Request.Context(), shareData.ID)
-	c.Data(http.StatusOK, "text/plain; charset=utf-8", share.GenSubData(shareData.Gen))
+
+	genConfigStr := shareData.Gen
+	var genConfig shareModel.GenConfig
+	if err := json.Unmarshal([]byte(shareData.Gen), &genConfig); err == nil {
+		genConfig.Rule = addShareRuleCacheBust(genConfig.Rule)
+		if patched, err := json.Marshal(genConfig); err == nil {
+			genConfigStr = string(patched)
+		}
+	}
+	c.Data(http.StatusOK, "text/plain; charset=utf-8", share.GenSubData(genConfigStr))
+}
+
+// @Summary 获取默认分享规则
+// @Description 获取本地可编辑的默认分享规则文件
+// @Tags 分享
+// @Accept json
+// @Produce plain
+// @Success 200 {string} string "获取成功，内容为规则文件"
+// @Failure 500 {object} resp.ResponseStruct "服务器内部错误"
+// @Router /api/v1/share/rule/default [get]
+func getShareDefaultRule(c *gin.Context) {
+	rulePath := getShareRulePath()
+	content, err := os.ReadFile(rulePath)
+	if err != nil {
+		resp.Error(c, http.StatusInternalServerError, err.Error())
+		return
+	}
+	c.Data(http.StatusOK, "text/plain; charset=utf-8", content)
+}
+
+func getShareRulePath() string {
+	dataDir := filepath.Dir(filepath.Dir(config.Base().Database.Path))
+	return filepath.Join(dataDir, "share-rule.ini")
+}
+
+func addShareRuleCacheBust(ruleURL string) string {
+	ruleURL = strings.TrimSpace(ruleURL)
+	if ruleURL == "" {
+		return ruleURL
+	}
+
+	parsed, err := url.Parse(ruleURL)
+	if err != nil {
+		return ruleURL
+	}
+	if !strings.HasSuffix(parsed.Path, "/api/v1/share/rule/default") {
+		return ruleURL
+	}
+
+	rulePath := getShareRulePath()
+	info, err := os.Stat(rulePath)
+	if err != nil {
+		return ruleURL
+	}
+
+	query := parsed.Query()
+	query.Set("v", strconv.FormatInt(info.ModTime().UnixNano(), 10))
+	parsed.RawQuery = query.Encode()
+	return parsed.String()
 }

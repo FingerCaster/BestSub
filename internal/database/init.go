@@ -40,12 +40,22 @@ func initSystemSetting(ctx context.Context, systemSetting interfaces.SettingRepo
 	}
 
 	existingSystemSettingMap := make(map[string]bool)
+	existingSystemSettingValueMap := make(map[string]string)
 	updateSetting := make([]setting.Setting, 0)
 	for _, item := range existingSystemSetting {
 		existingSystemSettingMap[item.Key] = true
+		existingSystemSettingValueMap[item.Key] = item.Value
+	}
+	if currentValue, ok := existingSystemSettingValueMap[setting.SUBCONV_URL]; ok {
+		if currentValue == "" || currentValue == "http://minisubconvert:3000/minisubconvert" {
+			updateSetting = append(updateSetting, setting.Setting{
+				Key:   setting.SUBCONV_URL,
+				Value: setting.DefaultSubconvURL,
+			})
+		}
 	}
 	if len(updateSetting) > 0 {
-		if err := systemSetting.Update(ctx, &updateSetting); err != nil {
+		if err := op.UpdateSetting(ctx, &updateSetting); err != nil {
 			log.Fatalf("failed to update system setting: %v", err)
 		}
 	}

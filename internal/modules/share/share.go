@@ -14,7 +14,12 @@ import (
 	"github.com/bestruirui/bestsub/internal/models/share"
 	"github.com/bestruirui/bestsub/internal/utils"
 	"github.com/bestruirui/bestsub/internal/utils/country"
+	"gopkg.in/yaml.v3"
 )
+
+type rawNodeName struct {
+	Name string `json:"name" yaml:"name"`
+}
 
 func GenSubData(genConfigStr string) []byte {
 	var genConfig share.GenConfig
@@ -33,7 +38,9 @@ func GenSubData(genConfigStr string) []byte {
 		newName.Reset()
 		result.Write(dash)
 		subTags := op.GetSubTagsByID(context.Background(), node.Base.SubId)
+		originName := getNodeName(node.Base.Raw)
 		simpleInfo := renameTmpl{
+			Name:          originName,
 			SpeedUp:       node.Info.SpeedUp.Average(),
 			SpeedDown:     node.Info.SpeedDown.Average(),
 			Delay:         uint32(node.Info.Delay.Average()),
@@ -49,7 +56,7 @@ func GenSubData(genConfigStr string) []byte {
 		result.Write(rename(node.Base.Raw, newName.Bytes()))
 		result.Write(newLine)
 	}
-	resultStr := subconv.ConvertData(result.String(), genConfig.Target)
+	resultStr := subconv.ConvertData(result.String(), genConfig.Target, genConfig.Rule)
 	return []byte(resultStr)
 }
 
@@ -70,7 +77,9 @@ func GenNodeData(config string) []byte {
 		newName.Reset()
 		result.Write(dash)
 		subTags := op.GetSubTagsByID(context.Background(), node.Base.SubId)
+		originName := getNodeName(node.Base.Raw)
 		simpleInfo := renameTmpl{
+			Name:          originName,
 			SpeedUp:       node.Info.SpeedUp.Average(),
 			SpeedDown:     node.Info.SpeedDown.Average(),
 			Delay:         uint32(node.Info.Delay.Average()),
@@ -91,7 +100,7 @@ func GenNodeData(config string) []byte {
 
 func rename(raw []byte, newName []byte) []byte {
 	var node map[string]any
-	if err := json.Unmarshal(raw, &node); err != nil {
+	if err := yaml.Unmarshal(raw, &node); err != nil {
 		return raw
 	}
 	node["name"] = string(newName)
@@ -102,6 +111,14 @@ func rename(raw []byte, newName []byte) []byte {
 	return out
 }
 
+func getNodeName(raw []byte) string {
+	var node rawNodeName
+	if err := yaml.Unmarshal(raw, &node); err == nil && node.Name != "" {
+		return node.Name
+	}
+	return ""
+}
+
 var (
 	nodeData = []byte("proxies:\n")
 	newLine  = []byte("\n")
@@ -109,6 +126,7 @@ var (
 )
 
 type renameTmpl struct {
+	Name          string
 	SpeedUp       uint32
 	SpeedDown     uint32
 	Delay         uint32

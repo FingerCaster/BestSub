@@ -16,6 +16,7 @@ export function SharePage() {
     // 复制对话框状态
     const [isCopyDialogOpen, setIsCopyDialogOpen] = useState(false)
     const [copyUrl, setCopyUrl] = useState('')
+    const [copyTitle, setCopyTitle] = useState('订阅链接')
 
     // 打开编辑对话框
     const openEditDialog = useCallback((share: ShareResponse) => {
@@ -44,8 +45,15 @@ export function SharePage() {
     }, [])
 
     // 打开复制对话框
-    const openCopyDialog = useCallback((fullUrl: string) => {
-        setCopyUrl(fullUrl)
+    const openCopyDialog = useCallback((url: string) => {
+        setCopyUrl(url)
+        setCopyTitle('带规则订阅')
+        setIsCopyDialogOpen(true)
+    }, [])
+
+    const openNodeCopyDialog = useCallback((url: string) => {
+        setCopyUrl(url)
+        setCopyTitle('纯节点订阅')
         setIsCopyDialogOpen(true)
     }, [])
 
@@ -53,6 +61,7 @@ export function SharePage() {
     const closeCopyDialog = useCallback(() => {
         setIsCopyDialogOpen(false)
         setCopyUrl('')
+        setCopyTitle('订阅链接')
     }, [])
 
     // 获取表单标题
@@ -86,6 +95,7 @@ export function SharePage() {
                 <ShareList
                     onEdit={openEditDialog}
                     openCopyDialog={openCopyDialog}
+                    openNodeCopyDialog={openNodeCopyDialog}
                 />
             </div>
 
@@ -94,6 +104,7 @@ export function SharePage() {
                 fullUrl={copyUrl}
                 isOpen={isCopyDialogOpen}
                 onClose={closeCopyDialog}
+                title={copyTitle}
             />
         </div>
     )

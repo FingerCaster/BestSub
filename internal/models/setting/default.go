@@ -17,7 +17,7 @@ func DefaultSetting() []Setting {
 		},
 		{
 			Key:   SUBCONV_URL,
-			Value: "",
+			Value: DefaultSubconvURL,
 		},
 		{
 			Key:   SUBCONV_URL_PROXY,

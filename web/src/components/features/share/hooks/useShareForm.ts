@@ -3,7 +3,7 @@ import { useEffect, useMemo } from 'react'
 import { toast } from 'sonner'
 import { useCreateShare, useUpdateShare } from '@/src/lib/queries/share-queries'
 import { generateToken, createDefaultShareData } from '../utils'
-import { UI_TEXT } from '../constants'
+import { UI_TEXT, SHARE_CONSTANTS, SUBSCRIPTION_TARGETS } from '../constants'
 import type { ShareRequest } from '@/src/types'
 
 interface UseShareFormProps {
@@ -11,6 +11,24 @@ interface UseShareFormProps {
     editingShareId?: number | undefined
     onSuccess?: () => void
     isOpen?: boolean
+}
+
+function mergeShareDefaults(data: ShareRequest): ShareRequest {
+    const defaults = createDefaultShareData()
+    const isValidTarget = SUBSCRIPTION_TARGETS.some(target => target.value === data.gen?.target)
+    return {
+        ...defaults,
+        ...data,
+        gen: {
+            ...defaults.gen,
+            ...data.gen,
+            target: isValidTarget ? data.gen.target : SHARE_CONSTANTS.DEFAULT_TARGET,
+            filter: {
+                ...defaults.gen.filter,
+                ...data.gen.filter,
+            },
+        },
+    }
 }
 
 export function useShareForm({
@@ -23,18 +41,21 @@ export function useShareForm({
     const updateShareMutation = useUpdateShare()
 
     const defaultData = useMemo(() => createDefaultShareData(), [])
+    const normalizedInitialData = useMemo(() => (
+        initialData ? mergeShareDefaults(initialData) : defaultData
+    ), [initialData, defaultData])
 
     const form = useForm<ShareRequest>({
-        defaultValues: initialData || defaultData
+        defaultValues: normalizedInitialData
     })
 
     const { handleSubmit, reset, watch } = form
 
     useEffect(() => {
         if (isOpen) {
-            reset(initialData || defaultData)
+            reset(normalizedInitialData)
         }
-    }, [initialData, reset, defaultData, isOpen])
+    }, [normalizedInitialData, reset, isOpen])
 
     const onSubmit = async (data: ShareRequest) => {
         try {

@@ -1,7 +1,7 @@
 import { toast } from 'sonner'
 import { useAlert } from '@/src/components/providers'
 import { useDeleteShare } from '@/src/lib/queries/share-queries'
-import { copyToClipboard, buildShareUrl } from '../utils'
+import { copyToClipboard } from '../utils'
 import { UI_TEXT } from '../constants'
 
 export function useShareOperations() {
@@ -28,9 +28,7 @@ export function useShareOperations() {
         }
     }
 
-    const handleCopy = async (token: string, onFallback?: (url: string) => void) => {
-        const fullUrl = buildShareUrl(token)
-
+    const handleCopy = async (fullUrl: string, onFallback?: (url: string) => void) => {
         const success = await copyToClipboard(fullUrl)
 
         if (success) {

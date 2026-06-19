@@ -1,7 +1,7 @@
 export interface GenConfig {
     filter: ShareFilter
     rename: string
-    proxy: boolean
+    rule: string
     target: string
 }
 

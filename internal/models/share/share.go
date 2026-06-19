@@ -20,6 +20,7 @@ type Data struct {
 type GenConfig struct {
 	Filter nodeModel.Filter `json:"filter"`
 	Rename string           `json:"rename"`
+	Rule   string           `json:"rule"`
 	Target string           `json:"target"`
 }
 

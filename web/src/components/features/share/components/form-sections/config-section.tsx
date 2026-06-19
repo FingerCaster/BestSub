@@ -3,7 +3,8 @@ import { Input } from '@/src/components/ui/input'
 import { Label } from '@/src/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/src/components/ui/select'
 import { Calendar22 } from '../share-date-pick'
-import { SUBSCRIPTION_TARGETS } from '../../constants'
+import { SHARE_CONSTANTS, SUBSCRIPTION_TARGETS } from '../../constants'
+import { SUB_RULES } from '../../constants/sub-rules'
 import type { ShareRequest } from '@/src/types'
 
 interface ConfigSectionProps {
@@ -21,7 +22,7 @@ export function ConfigSection({ control }: ConfigSectionProps) {
                     name="gen.target"
                     control={control}
                     render={({ field }) => (
-                        <Select onValueChange={field.onChange} value={field.value ?? 'auto'}>
+                        <Select onValueChange={field.onChange} value={field.value || 'clash'}>
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder="选择订阅模板" />
                             </SelectTrigger>
@@ -29,6 +30,30 @@ export function ConfigSection({ control }: ConfigSectionProps) {
                                 {SUBSCRIPTION_TARGETS.map((target) => (
                                     <SelectItem key={target.value} value={target.value}>
                                         {target.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    )}
+                />
+            </div>
+
+            <div>
+                <Label htmlFor="rule" className="mb-2 block">
+                    分流规则
+                </Label>
+                <Controller
+                    name="gen.rule"
+                    control={control}
+                    render={({ field }) => (
+                        <Select onValueChange={field.onChange} value={field.value || SHARE_CONSTANTS.DEFAULT_RULE_URL}>
+                            <SelectTrigger className="w-full">
+                                <SelectValue placeholder="选择分流规则" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {SUB_RULES.map((rule) => (
+                                    <SelectItem key={rule.value} value={rule.value}>
+                                        {rule.key}
                                     </SelectItem>
                                 ))}
                             </SelectContent>

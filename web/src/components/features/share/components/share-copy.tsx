@@ -12,9 +12,10 @@ interface ShareCopyDialogProps {
     fullUrl: string
     isOpen: boolean
     onClose: () => void
+    title?: string
 }
 
-export function ShareCopyDialog({ fullUrl, isOpen, onClose }: ShareCopyDialogProps) {
+export function ShareCopyDialog({ fullUrl, isOpen, onClose, title = '订阅链接' }: ShareCopyDialogProps) {
     const [copied, setCopied] = useState(false)
 
     const handleCopy = async () => {
@@ -34,7 +35,7 @@ export function ShareCopyDialog({ fullUrl, isOpen, onClose }: ShareCopyDialogPro
         <Dialog open={isOpen} onOpenChange={handleClose}>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle>订阅链接</DialogTitle>
+                    <DialogTitle>{title}</DialogTitle>
                 </DialogHeader>
 
                 <div className="space-y-4">

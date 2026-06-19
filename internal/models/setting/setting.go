@@ -31,3 +31,5 @@ const (
 	NOTIFY_OPERATION = "notify_operation"
 	NOTIFY_ID        = "notify_id"
 )
+
+const DefaultSubconvURL = "http://minisubconvert:25500/sub"
